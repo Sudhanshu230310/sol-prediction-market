@@ -7,7 +7,7 @@ use instructions::*;
 use error::PredictionMarketError;
 use state::WinningOutcome;
 
-declare_id!("By5KbxUEFGs7NrQYLXcjmptft6yX2saVWvoA8sx7HzqT");
+declare_id!("5K8rLjWcwazNpFzrMsVQ2zJXyzvimmf1uXzkMtCJowwX");
 
 #[program]
 pub mod prediction_market {
@@ -199,11 +199,10 @@ pub mod prediction_market {
             PredictionMarketError::InvalidWinningOutcome
         );
         
-       market.is_settled=true;
+        market.is_settled=true;
        
         market.winning_outcome = Some(winner);
 
-   
         let market_id_bytes = market.market_id.to_le_bytes();
         let seeds = &[
             b"market",
@@ -245,71 +244,67 @@ pub mod prediction_market {
 
     pub fn claim_rewards(ctx: Context<ClaimRewards>,market_id: u32) -> Result<()> {
        
-    let market = &mut ctx.accounts.market;
+        let market = &mut ctx.accounts.market;
 
-    require!(market.is_settled, PredictionMarketError::MarketNotSettled);
+        require!(market.is_settled, PredictionMarketError::MarketNotSettled);
 
-   let winner = market
-    .winning_outcome
-    .ok_or_else(|| error!(PredictionMarketError::WinningOutcomeNotSet))?; 
+        let winner = market
+        .winning_outcome
+        .ok_or_else(|| error!(PredictionMarketError::WinningOutcomeNotSet))?; 
 
-    let (winner_mint_info, user_winner_ata) = match winner {
-        WinningOutcome::OutcomeA => (
-            ctx.accounts.outcome_a_mint.to_account_info(),
-            &ctx.accounts.user_outcome_a,
-        ),
-        _ => (
-            ctx.accounts.outcome_b_mint.to_account_info(),
-            &ctx.accounts.user_outcome_b,
-        ),
-    };
+        let (winner_mint_info, user_winner_ata) = match winner {
+            WinningOutcome::OutcomeA => (
+                ctx.accounts.outcome_a_mint.to_account_info(),
+                &ctx.accounts.user_outcome_a,
+            ),
+            _ => (
+                ctx.accounts.outcome_b_mint.to_account_info(),
+                &ctx.accounts.user_outcome_b,
+            ),
+        };
 
 
-    let amount = user_winner_ata.amount;
+        let amount = user_winner_ata.amount;
 
-     token::burn(
-        CpiContext::new(
-            ctx.accounts.token_program.to_account_info(),
-            Burn {
-                mint: winner_mint_info,
-                from: user_winner_ata.to_account_info(),
-                authority: ctx.accounts.user.to_account_info(),
-            },
-        ),
-        amount,
-    )?;
+        token::burn(
+            CpiContext::new(
+                ctx.accounts.token_program.to_account_info(),
+                Burn {
+                    mint: winner_mint_info,
+                    from: user_winner_ata.to_account_info(),
+                    authority: ctx.accounts.user.to_account_info(),
+                },
+            ),
+            amount,
+        )?;
     
-    let market_id_bytes = market.market_id.to_le_bytes();
+        let market_id_bytes = market.market_id.to_le_bytes();
 
-    let seeds = &[
-        b"market",
-        market_id_bytes.as_ref(),
-        &[market.bump],
-    ];
-    token::transfer(
-        CpiContext::new_with_signer(
-            ctx.accounts.token_program.to_account_info(),
-            Transfer {
-                from: ctx.accounts.collateral_vault.to_account_info(),
-                to: ctx.accounts.user_collateral.to_account_info(),
-                authority: market.to_account_info(),
-            },
-            &[seeds],
-        ),
-        amount,
-    )?;
-    market.total_collateral_locked = market
-        .total_collateral_locked
-        .checked_sub(amount)
-        .ok_or(PredictionMarketError::MathOverflow)?;
+        let seeds = &[
+            b"market",
+            market_id_bytes.as_ref(),
+            &[market.bump],
+        ];
+        token::transfer(
+            CpiContext::new_with_signer(
+                ctx.accounts.token_program.to_account_info(),
+                Transfer {
+                    from: ctx.accounts.collateral_vault.to_account_info(),
+                    to: ctx.accounts.user_collateral.to_account_info(),
+                    authority: market.to_account_info(),
+                },
+                &[seeds],
+            ),
+            amount,
+        )?;
+        market.total_collateral_locked = market
+            .total_collateral_locked
+            .checked_sub(amount)
+            .ok_or(PredictionMarketError::MathOverflow)?;
       
 
-    msg!("Claimed {} collateral for winning side", amount);
+        msg!("Claimed {} collateral for winning side", amount);
+            Ok(())
 
-
-        
-        
-        Ok(())
-
-    }
+        }
 }

@@ -5,14 +5,14 @@ package_manager = "yarn"
 resolution = true
 skip-lint = false
 
-[programs.localnet]
-prediction_market = "By5KbxUEFGs7NrQYLXcjmptft6yX2saVWvoA8sx7HzqT"
+[programs.devnet]
+prediction_market = "5K8rLjWcwazNpFzrMsVQ2zJXyzvimmf1uXzkMtCJowwX"
 
 [registry]
 url = "https://api.apr.dev"
 
 [provider]
-cluster = "localnet"
+cluster = "Devnet"
 wallet = "~/.config/solana/id.json"
 
 [scripts]

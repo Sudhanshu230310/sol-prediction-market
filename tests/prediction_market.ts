@@ -153,7 +153,7 @@ describe("prediction_market", () => {
         provider.connection,
         userCollateralAccount
       );
-      console.log(userCollateralAccount,"thsi is colletral ")
+      console.log(userCollateralAccount,"this is colletral ")
       
       await program.methods
         .splitTokens(marketId, new anchor.BN(splitAmount))
